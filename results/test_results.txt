@@ -1,0 +1,16 @@
+Перевірки проєкту
+=================
+
+Дата запуску: 2026-11-30
+Команда: python -m pytest -q
+Результат: 6 passed
+
+Перевірено:
+- Flask health endpoint та POST /api/eigenvalue
+- спектр сервера проти numpy.linalg.eigvalsh
+- метод Якобі у JavaScript проти NumPy
+- усі три гілки формули L3
+- контрольне L3 із власних чисел заданих матриць
+- сигнал, помилка та тайм-аут BinarySemaphore
+- живий HTTP-запит до Flask: status=success, dimension=10,
+  server_node=codespaces-c73609, L2=624.3904885785578

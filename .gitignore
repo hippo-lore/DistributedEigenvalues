@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.venv/
+venv/
+.env
+results/*
+!results/.gitkeep
+!results/test_results.txt

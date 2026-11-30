@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090d1a">
+    <title>Розподілені обчислення власних чисел матриць</title>
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <div class="eyebrow"><span class="pulse"></span> ЛАБОРАТОРНІ РОБОТИ 04 — 06</div>
+        <h1>Розподілені обчислення<br><span>власних чисел матриць</span></h1>
+        <p>Паралельне обчислення у браузері та віддаленому вузлі з синхронізацією результатів.</p>
+        <div class="topology-pills">
+          <span><i class="dot dot-blue"></i> Host · браузер користувача</span>
+          <span><i class="dot dot-violet"></i> Slave · Flask / NumPy</span>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="Лабораторні роботи">
+        <button class="tab active" data-tab="lab4" role="tab" aria-selected="true">Лабораторна №4 <small>Host</small></button>
+        <button class="tab" data-tab="lab5" role="tab" aria-selected="false">Лабораторна №5 <small>Slave</small></button>
+        <button class="tab" data-tab="lab6" role="tab" aria-selected="false">Лабораторна №6 <small>Кластер</small></button>
+      </nav>
+
+      <section id="lab4" class="panel active" role="tabpanel">
+        <div class="section-heading">
+          <div><span class="section-index">04 / HOST</span><h2>Локальне обчислення L1</h2></div>
+          <span class="badge badge-blue"><i class="dot dot-blue"></i> Виконується у вашому браузері</span>
+        </div>
+        <p class="lead">Метод Якобі у Web Worker знаходить усі власні числа симетричної матриці БД2 (5×5).</p>
+        <div class="matrix-card">
+          <div class="card-title"><span>Матриця БД2</span><span class="muted">5 × 5</span></div>
+          <div id="matrix5" class="matrix-wrap"></div>
+        </div>
+        <div class="action-row">
+          <button id="runLab4" class="button button-primary"><span class="button-icon">▶</span> Обчислити L1</button>
+          <span id="lab4Status" class="status-text">Очікує запуск</span>
+        </div>
+        <div class="results-grid">
+          <article class="result-card result-highlight"><span>Найбільше алгебраїчне L1</span><strong id="lab4L1">—</strong><small>5×5 · метод Якобі</small></article>
+          <article class="result-card"><span>Час виконання</span><strong id="lab4Time">—</strong><small>на Host</small></article>
+        </div>
+        <div class="matrix-card">
+          <div class="card-title"><span>Усі власні числа</span><span id="lab4Count" class="muted">—</span></div>
+          <div id="lab4Eigenvalues" class="eigen-list empty">Результат з'явиться після обчислення</div>
+        </div>
+      </section>
+
+      <section id="lab5" class="panel" role="tabpanel" hidden>
+        <div class="section-heading">
+          <div><span class="section-index section-violet">05 / SLAVE</span><h2>Віддалене обчислення L2</h2></div>
+          <span id="connectionBadge" class="badge badge-muted"><i class="dot"></i> Перевірка з'єднання…</span>
+        </div>
+        <p class="lead">Flask-вузол обчислює спектр матриці БД1 (10×10) за допомогою <code>numpy.linalg.eigvalsh</code>.</p>
+        <div class="matrix-card">
+          <div class="card-title"><span>Матриця БД1</span><span class="muted">10 × 10</span></div>
+          <div id="matrix10" class="matrix-wrap matrix-wrap-large"></div>
+        </div>
+        <div class="action-row">
+          <button id="runLab5" class="button button-secondary"><span class="button-icon">↗</span> Обчислити L2</button>
+          <span id="lab5Status" class="status-text">Очікує запит до Slave</span>
+        </div>
+        <div class="results-grid">
+          <article class="result-card result-highlight violet-highlight"><span>Найбільше алгебраїчне L2</span><strong id="lab5L2">—</strong><small>10×10 · NumPy</small></article>
+          <article class="result-card"><span>Час обчислення</span><strong id="lab5Time">—</strong><small>на Slave</small></article>
+          <article class="result-card"><span>Віддалений вузол</span><strong id="lab5Node" class="node-value">—</strong><small>ім'я серверного вузла</small></article>
+        </div>
+        <div class="matrix-card">
+          <div class="card-title"><span>Усі власні числа</span><span id="lab5Count" class="muted">—</span></div>
+          <div id="lab5Eigenvalues" class="eigen-list empty">Результат з'явиться після відповіді сервера</div>
+        </div>
+      </section>
+
+      <section id="lab6" class="panel" role="tabpanel" hidden>
+        <div class="section-heading">
+          <div><span class="section-index section-violet">06 / DISTRIBUTED</span><h2>Розподілений кластер</h2></div>
+          <span id="semaphoreBadge" class="badge badge-muted"><i class="dot"></i> Семафор: 0 · заблоковано</span>
+        </div>
+        <p class="lead">Host і Slave починають обчислення паралельно. Після завершення обох гілок Host синхронізує результати й обчислює L3.</p>
+        <div class="cluster">
+          <div id="hostNode" class="cluster-node host-node">
+            <div class="node-icon">H</div><div><strong>Host</strong><span>Ваш браузер · Web Worker</span></div>
+            <div id="hostNodeState" class="node-state">Очікує запуску</div>
+          </div>
+          <div class="network">
+            <div id="requestTrack" class="network-line"><span class="packet packet-request"></span><small>HTTP запит</small></div>
+            <div id="responseTrack" class="network-line"><span class="packet packet-response"></span><small>JSON відповідь</small></div>
+          </div>
+          <div id="slaveNode" class="cluster-node slave-node">
+            <div class="node-icon">S</div><div><strong>Slave</strong><span>Codespaces · Flask + NumPy</span></div>
+            <div id="slaveNodeState" class="node-state">Очікує запиту</div>
+          </div>
+        </div>
+        <div class="action-row cluster-action">
+          <button id="runLab6" class="button button-primary"><span class="button-icon">⚡</span> Запустити розподілені обчислення</button>
+          <span id="lab6Status" class="status-text">Готовий до запуску</span>
+        </div>
+        <div class="status-grid">
+          <div class="mini-status"><span>Локальні обчислення</span><strong id="localState">Не запущено</strong></div>
+          <div class="mini-status"><span>Віддалені обчислення</span><strong id="remoteState">Не запущено</strong></div>
+          <div class="mini-status"><span>Очікування семафора</span><strong id="waitTime">—</strong></div>
+          <div class="mini-status"><span>Загальний час</span><strong id="totalTime">—</strong></div>
+        </div>
+        <div class="distributed-results">
+          <article class="result-card"><span>L1 · Host</span><strong id="clusterL1">—</strong></article>
+          <article class="result-card"><span>L2 · Slave</span><strong id="clusterL2">—</strong></article>
+          <article class="result-card result-highlight violet-highlight"><span>L3 · синхронізований результат</span><strong id="clusterL3">—</strong></article>
+        </div>
+        <div class="formula-card"><span>Використана формула</span><strong id="formula">Очікує результатів L1 та L2</strong></div>
+        <div class="matrix-card log-card">
+          <div class="card-title"><span>Журнал виконання</span><button id="clearLog" class="text-button">Очистити</button></div>
+          <ol id="eventLog" class="event-log"><li class="log-empty">Події з'являться після запуску кластера</li></ol>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Фіксовані симетричні матриці · без випадкових даних</span>
+        <div class="downloads"><button id="downloadTxt" class="text-button" disabled>Завантажити TXT</button><button id="downloadJson" class="text-button" disabled>Завантажити JSON</button></div>
+      </footer>
+    </main>
+    <script src="/static/semaphore.js"></script>
+    <script src="/static/distributed_math.js"></script>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
